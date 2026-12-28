@@ -1,0 +1,3 @@
+-r artifacts/requirements-api.txt
+matplotlib
+jupyter
