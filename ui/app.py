@@ -16,24 +16,36 @@ FR = {"admin.": "Administratif", "blue-collar": "Ouvrier", "entrepreneur": "Entr
       "sep": "Septembre", "oct": "Octobre", "nov": "Novembre", "dec": "Décembre",
       "mon": "Lundi", "tue": "Mardi", "wed": "Mercredi", "thu": "Jeudi", "fri": "Vendredi",
       "nonexistent": "Aucune", "failure": "Échec", "success": "Succès"}
+def choix(cle, label, options):
+    return st.selectbox(label, options, format_func=FR.get)
+
 with st.form("client"):
-    d = {"age": st.number_input("Âge", 17, 100, 40)}
-    listes = {
-        "job": ("Métier", ["admin.", "blue-collar", "entrepreneur", "housemaid", "management", "retired",
-                           "self-employed", "services", "student", "technician", "unemployed", "unknown"]),
-        "marital": ("Situation", ["married", "single", "divorced", "unknown"]),
-        "education": ("Études", ["university.degree", "high.school", "basic.4y", "basic.6y", "basic.9y",
-                                 "professional.course", "illiterate", "unknown"]),
-        "default": ("Défaut de crédit", YN), "housing": ("Prêt immobilier", YN), "loan": ("Prêt personnel", YN),
-        "contact": ("Contact", ["cellular", "telephone"]),
-        "month": ("Mois", ["may", "mar", "apr", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]),
-        "day_of_week": ("Jour", ["mon", "tue", "wed", "thu", "fri"]),
-        "poutcome": ("Campagne précédente", ["nonexistent", "failure", "success"])}
-    for k, (label, options) in listes.items():
-        d[k] = st.selectbox(label, options, format_func=FR.get)
+    d = {}
+    st.header("1. Informations personnelles")
+    d["age"] = st.number_input("Âge du client", 17, 100, 40)
+    d["job"] = choix("job", "Profession", ["admin.", "blue-collar", "entrepreneur", "housemaid", "management",
+                     "retired", "self-employed", "services", "student", "technician", "unemployed", "unknown"])
+    d["marital"] = choix("marital", "Situation matrimoniale", ["married", "single", "divorced", "unknown"])
+    d["education"] = choix("education", "Niveau d’études", ["university.degree", "high.school", "basic.4y",
+                           "basic.6y", "basic.9y", "professional.course", "illiterate", "unknown"])
+    st.divider()
+    st.header("2. Situation financière")
+    d["default"] = choix("default", "Défaut de crédit", YN)
+    d["housing"] = choix("housing", "Prêt immobilier", YN)
+    d["loan"] = choix("loan", "Prêt personnel", YN)
+    st.divider()
+    st.header("3. Dernier contact")
+    d["contact"] = choix("contact", "Type de contact", ["cellular", "telephone"])
+    d["month"] = choix("month", "Mois", ["may", "mar", "apr", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])
+    d["day_of_week"] = choix("day_of_week", "Jour", ["mon", "tue", "wed", "thu", "fri"])
+    st.divider()
+    st.header("4. Campagnes marketing")
     d["campaign"] = st.number_input("Contacts pendant cette campagne", 1, 100, 1)
     d["pdays"] = st.number_input("Jours depuis le dernier contact (999 = jamais)", 0, 999, 999)
     d["previous"] = st.number_input("Contacts avant cette campagne", 0, 50, 0)
+    d["poutcome"] = choix("poutcome", "Résultat de la campagne précédente", ["nonexistent", "failure", "success"])
+    st.divider()
+    st.header("5. Contexte économique")
     for k, label, v in [("emp.var.rate", "Variation de l’emploi", 1.1),
                         ("cons.price.idx", "Indice des prix à la consommation", 93.994),
                         ("cons.conf.idx", "Indice de confiance des ménages", -36.4),
